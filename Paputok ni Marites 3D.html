@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paputok ni Marites 3D</title>
+<meta name="claude:search" content="A 3D virtual firecracker show inspired by Filipino New Year traditions. Pick a funny-named paputok, launch it over a barrio with parols, blow a torotot, or start a midnight countdown.">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1038;color:#fff6dc;font-family:Nunito,sans-serif}
+canvas{position:fixed;inset:0;touch-action:none}
+header,footer{position:relative;z-index:1;text-align:center;padding:10px;pointer-events:none}
+h1{font:clamp(22px,6vw,44px) Bungee,sans-serif;color:#ffd23f;text-shadow:0 4px 0 #c1121f;margin:0}
+p{margin:6px 0;font-weight:800;min-height:1.4em}
+footer{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{pointer-events:auto;font:800 14px Nunito,sans-serif;background:#c1121f;color:#fff6dc;border:2px solid #ffd23f;border-radius:30px;padding:10px 14px;cursor:pointer}
+button.big{background:#ffd23f;color:#3a0a0a}
+#count{position:fixed;inset:35% 0 auto;text-align:center;font:clamp(40px,14vw,130px) Bungee,sans-serif;color:#ffd23f;text-shadow:0 6px 0 #c1121f;pointer-events:none;z-index:1}
+header{z-index:2!important}
+body::before,body::after{content:"";position:fixed;left:0;right:0;height:0;background:#000;z-index:1;transition:height .8s;pointer-events:none}
+body::before{top:0}body::after{bottom:0}
+body.cine::before,body.cine::after{height:8vh}
+body.cine footer{visibility:hidden}
+</style>
+</head>
+<body>
+<header><h1>Paputok ni Marites</h1><p id="msg" aria-live="polite">Walang daliring mapuputol. Pili na!</p></header>
+<div id="count"></div>
+<footer>
+<button data-t="0">Marites Bomb</button>
+<button data-t="1">13th Month Pay</button>
+<button data-t="2">May Jowa Ka Na?</button>
+<button data-t="3">Parol ni Ex</button>
+<button id="judas">Sinturon ni Judas</button>
+<button id="horn">Torotot</button>
+<button class="big" id="salubong">Paputukin Lahat</button>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const R=Math.random,$=id=>document.getElementById(id);
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x0b1038,60,170);
+const cam=new THREE.PerspectiveCamera(60,1,.1,500);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setClearColor(0x0b1038);
+ren.setPixelRatio(Math.min(devicePixelRatio,2));document.body.appendChild(ren.domElement);
+function size(){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?78:60;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+scene.add(new THREE.AmbientLight(0x8890ff,.6));
+const moonL=new THREE.DirectionalLight(0xfff2c0,.6);moonL.position.set(-20,30,10);scene.add(moonL);
+const flash=new THREE.PointLight(0xffffff,0,120);scene.add(flash);
+function mesh(g,c,x,y,z,glow){const m=new THREE.Mesh(g,glow?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);scene.add(m);return m}
+const B=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
+mesh(new THREE.CylinderGeometry(70,70,1,48),0x1c3b2a,0,-.5,0);
+mesh(new THREE.SphereGeometry(4,24,24),0xfff2c0,-35,38,-55,true);
+// bahay at parol
+const parols=[],star=new THREE.Shape();
+for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,r=i%2?.6:1.5;star[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}
+const starG=new THREE.ExtrudeGeometry(star,{depth:.3,bevelEnabled:false});
+const cols=[0xff4d6d,0xffd23f,0x3ddc97,0x4cc9f0,0xff9f1c];
+for(let i=0;i<14;i++){
+const a=i/14*Math.PI*2,x=Math.cos(a)*24,z=Math.sin(a)*24,h=new THREE.Group();h.position.set(x,0,z);h.lookAt(0,0,0);scene.add(h);
+const add=(g,c,px,py,pz,glow)=>{const m=mesh(g,c,px,py,pz,glow);h.add(m);return m};
+[-2,2].forEach(px=>add(B(.3,2,.3),0x6b4423,px,1,1.5));
+add(B(5,3,4),i%2?0xb07d48:0x8d5a32,0,3.3,0);
+add(new THREE.ConeGeometry(4.3,2.8,4),0xc9a227,0,6.2,0).rotation.y=Math.PI/4;
+[-1.3,1.3].forEach(px=>add(B(1,1,.1),0xffe08a,px,3.4,2.05,true));
+parols.push(add(starG,cols[i%5],0,4.4,2.5,true));
+}
+// Media Noche: mesa at 12 bilog na prutas
+mesh(new THREE.CylinderGeometry(4,4,.4,24),0x8d5a32,0,1.6,0);
+mesh(new THREE.CylinderGeometry(.5,.8,1.6,12),0x6b4423,0,.8,0);
+for(let i=0;i<12;i++){const a=i/12*Math.PI*2;mesh(new THREE.SphereGeometry(.55,16,16),[0xff9f1c,0xd62839,0x7cb518,0x7b2cbf][i%4],Math.cos(a)*3,2.35,Math.sin(a)*3)}
+mesh(new THREE.CylinderGeometry(.7,.7,2.6,20),0xd62839,0,3.1,0);
+mesh(new THREE.CylinderGeometry(.75,.75,.4,20),0xffd23f,0,3.1,0);
+// mga bituin
+function points(pos,col,s){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+const p=new THREE.Points(g,new THREE.PointsMaterial({color:col,size:s,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));p.frustumCulled=false;scene.add(p);return p}
+const sp=new Float32Array(1800);for(let i=0;i<600;i++){sp.set([(R()-.5)*260,20+R()*90,(R()-.5)*260],i*3)}points(sp,0xffffff,.5);
+let ac;
+function tone(f,end,d,type,v){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+d);
+g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}
+const rockets=[],bursts=[];
+const lines=['Marites Bomb: kumalat agad sa buong barangay!','13th Month Pay: ang ganda, ubos agad!','Tanong ni Tita: sumabog sa inis!','Parol ni Ex: maliwanag pero iniwan ka rin.'];
+function launch(t){const m=mesh(new THREE.CylinderGeometry(.25,.25,1.4,10),0xd62839,0,4.5,0,true);
+rockets.push({m,t,x:(R()-.5)*.25,z:(R()-.5)*.25,y:16+R()*9});tone(300,1400,.8,'sine',.08)}
+function explode(r){const n=r.t==4?90:r.t==1?900:600,pos=new Float32Array(n*3),vel=[],p=r.m.position;
+for(let i=0;i<n;i++){pos.set([p.x,p.y,p.z],i*3);
+if(r.t==3){const k=i/n*10,j=Math.floor(k),f=k-j,pt=q=>{const a=q*Math.PI/5+Math.PI/2,d=q%2?.14:.34;return[Math.cos(a)*d,Math.sin(a)*d]},A=pt(j),C=pt(j+1);vel.push([A[0]+(C[0]-A[0])*f,A[1]+(C[1]-A[1])*f,(R()-.5)*.02])}
+else{const u=R()*2-1,a=R()*6.28,q=Math.sqrt(1-u*u),s=r.t==4?.06+R()*.1:r.t==2?(i%2?.3:.15):.12+R()*(r.t==1?.2:.14);vel.push([q*Math.cos(a)*s,u*s,q*Math.sin(a)*s])}}
+const c=cols[r.t==1?1:Math.floor(R()*5)];bursts.push({o:points(pos,c,.55),vel,life:1});
+flash.color.set(c);flash.position.copy(p);flash.intensity=3;tone(160,30,.6,'sawtooth',.25)}
+let yaw=0,drag=null;
+ren.domElement.onpointerdown=e=>drag=e.clientX;
+addEventListener('pointerup',()=>drag=null);
+addEventListener('pointermove',e=>{if(drag!==null){yaw+=(e.clientX-drag)*.006;drag=e.clientX}});
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{launch(+b.dataset.t);$('msg').textContent=lines[b.dataset.t]});
+$('horn').onclick=()=>{tone(440,520,.7,'square',.15);$('msg').textContent='PRRRRT! Gising na si Lolo.'};
+const folks=[];
+function person(x,shirt,hair,text){const g=new THREE.Group();g.position.set(x,0,11);g.scale.setScalar(1.3);scene.add(g);
+const add=(geo,c,px,py,pz)=>g.add(mesh(geo,c,px,py,pz||0,true));
+[-.35,.35].forEach(p=>add(B(.45,1.4,.45),0x2b3a67,p,.7));
+add(B(1.4,1.6,.8),shirt,0,2.2);
+[-.95,.95].forEach(p=>add(B(.35,1.4,.35),0xc98a5e,p,2.2));
+add(new THREE.SphereGeometry(.65,16,16),0xc98a5e,0,3.65);
+add(new THREE.SphereGeometry(.68,16,8,0,6.3,0,1.2),hair,0,3.75);
+[-.22,.22].forEach(p=>add(new THREE.SphereGeometry(.08,8,8),0x111111,p,3.7,.62));
+add(B(.35,.1,.1),0x7a1020,0,3.35,.6);
+const c=document.createElement('canvas');c.width=512;c.height=96;const q=c.getContext('2d');
+q.fillStyle='#fff6dc';q.fillRect(0,0,512,96);q.fillStyle='#3a0a0a';q.font='bold 34px sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(text,256,48,490);
+const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));s.scale.set(4.4,.82,1);s.position.y=5+(folks.length%2);g.add(s);folks.push(g)}
+person(-9,0x7b2cbf,0x2a1608,'Tita Marites: May chika ako!');
+person(-3.5,0xf1f1f1,0xdddddd,'Lolo: Happy New Year, everyone!');
+person(3.5,0x3ddc97,0x111111,'Magtataho: Tahooo!');
+person(9,0xff9f1c,0x111111,'Bunso: Tatangkad na ako!');
+let judas=false;
+$('judas').onclick=()=>{if(judas)return;judas=true;
+$('msg').textContent='Sinturon ni Judas: sunod-sunod, parang singil ng utang!';
+const s=[];for(let i=0;i<30;i++){const m=mesh(new THREE.CylinderGeometry(.22,.22,1.3,8),i%5?0xd62839:0xffd23f,(i%2?.6:-.6),5+i*.45,8,true);m.rotation.z=i%2?-1:1;s.push(m)}
+s.forEach((m,i)=>setTimeout(()=>{explode({m,t:4});scene.remove(m);m.geometry.dispose();m.material.dispose();if(i==29)judas=false},600+i*130))};
+let busy=false;
+function pop(x,y,z){explode({m:{position:new THREE.Vector3(x,y,z)},t:4})}
+function many(n,gap,f){for(let i=0;i<n;i++)setTimeout(()=>f(i),i*gap)}
+const rnd=()=>R()*16-8;
+const all=[
+['Piccolo',()=>many(6,110,()=>pop(rnd(),4,9))],
+['Watusi',()=>many(10,70,i=>pop(i*1.4-7,1,10))],
+['Pop-pop',()=>many(5,160,()=>pop(rnd(),1,11))],
+['Five Star',()=>many(5,150,i=>pop(i*3-6,8,6))],
+['Triangle',()=>{pop(-7,6,6);pop(7,6,6);pop(0,11,6)}],
+['Bawang',()=>many(3,200,()=>pop(rnd(),6,8))],
+['Plapla',()=>launch(0)],
+['Super Lolo',()=>many(2,250,i=>launch(i*2))],
+['Goodbye Philippines',()=>many(3,180,()=>launch(1))],
+['Kwitis',()=>many(4,120,()=>launch(2))],
+['Baby Rocket',()=>many(6,90,()=>launch(2))],
+['Luces',()=>many(12,60,()=>pop(rnd()/2,7+rnd()/4,9))],
+['Fountain',()=>many(14,60,i=>pop(0,5+i*.7,7))],
+['Trompillo',()=>many(16,60,i=>pop(Math.cos(i*.8)*5,10+Math.sin(i*.8)*5,6))],
+['Parol ni Ex',()=>many(2,300,()=>launch(3))],
+['Sinturon ni Judas',()=>$('judas').click()]];
+$('salubong').onclick=()=>{if(busy)return;busy=true;let n=5;
+const tick=()=>{if(n){$('count').textContent=n--;tone(600,600,.15,'square',.1);setTimeout(tick,900)}else{
+$('count').textContent='';
+many(all.length,1100,i=>{$('msg').textContent=all[i][0]+'!';all[i][1]()});
+const end=all.length*1100+4000;
+setTimeout(()=>{$('msg').textContent='Manigong Bagong Taon!';many(16,150,i=>launch(i%4))},end);
+setTimeout(()=>busy=false,end+4000)}};tick()};
+let T=0,ct=0,look=11;const V=new THREE.Vector3();cam.position.set(0,13,38);
+(function loop(){requestAnimationFrame(loop);T+=.016;
+document.body.classList.toggle('cine',busy);ct=busy?ct+.016:0;
+const shots=[[0,38,13,11],[-.9,27,4,11],[.9,32,26,6],[.4,23,6,8],[-.4,48,18,13]],sh=shots[busy?Math.floor(ct/4)%5:0];
+const a=yaw+sh[0]+(busy?Math.sin(ct*.5)*.4:Math.sin(T*.15)*.35),d=sh[1];
+cam.position.lerp(V.set(Math.sin(a)*d,sh[2],Math.cos(a)*d),.035);look+=(sh[3]-look)*.035;
+if(busy){cam.position.x+=(R()-.5)*flash.intensity*.12;cam.position.y+=(R()-.5)*flash.intensity*.12}
+cam.lookAt(0,look,0);
+const spots=[[-11,8],[-5,14],[7,10],[12,-3]];
+folks.forEach((f,i)=>{const t=T*(busy?1.4:.6)+i*2;f.position.set(spots[i][0]+Math.sin(t)*2.5,busy?Math.abs(Math.sin(T*5+i))*1.5:Math.abs(Math.sin(T*3+i))*.2,spots[i][1]+Math.cos(t*.8)*2.5);f.rotation.y=Math.sin(t)*.7});
+parols.forEach((p,i)=>{p.rotation.z=Math.sin(T+i)*.3});flash.intensity*=.92;
+for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.m.position.x+=r.x;r.m.position.z+=r.z;r.m.position.y+=.35;
+if(r.m.position.y>r.y){explode(r);scene.remove(r.m);r.m.geometry.dispose();r.m.material.dispose();rockets.splice(i,1)}}
+for(let i=bursts.length-1;i>=0;i--){const b=bursts[i],g=b.o.geometry.attributes.position,p=g.array;
+b.vel.forEach((v,j)=>{p[j*3]+=v[0];p[j*3+1]+=v[1];p[j*3+2]+=v[2];v[0]*=.975;v[1]=v[1]*.975-.0018;v[2]*=.975});
+g.needsUpdate=true;b.life-=.009;b.o.material.opacity=b.life;
+if(b.life<=0){scene.remove(b.o);b.o.geometry.dispose();b.o.material.dispose();bursts.splice(i,1)}}
+ren.render(scene,cam)})();
+setTimeout(()=>{[0,1].forEach(t=>{const m=mesh(new THREE.SphereGeometry(.1),0xffffff,t*16-8,18,0);explode({m,t});scene.remove(m)})},500);
+</script>
+</body>
+</html>
